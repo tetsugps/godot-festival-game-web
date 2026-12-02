@@ -5,19 +5,57 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="theme-color" content="#101827">
 		<meta name="google-adsense-account" content="ca-pub-8805410383938800">
-		<title>祭ばやしのコハク</title>
+		<title>祭ばやしのコハク｜無料ブラウザー和風2Dアクション</title>
+		<meta name="description" content="インストール不要、ブラウザーで遊べる無料の和風2D横スクロールアクション。祭り町から夜叉の山頂まで9つの道を越え、朱鬼と蒼鬼に挑もう。キーボード・ゲームパッド・スマホ横画面に対応。">
+		<link rel="canonical" href="https://tetsugps.github.io/godot-festival-game-web/">
+		<meta property="og:type" content="website">
+		<meta property="og:site_name" content="祭ばやしのコハク">
+		<meta property="og:title" content="祭ばやしのコハク｜無料ブラウザー和風2Dアクション">
+		<meta property="og:description" content="インストール不要。9つの道と鬼との決戦に挑む、無料の和風2D横スクロールアクション。">
+		<meta property="og:url" content="https://tetsugps.github.io/godot-festival-game-web/">
+		<meta property="og:image" content="https://tetsugps.github.io/godot-festival-game-web/og-image.jpg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:locale" content="ja_JP">
+		<meta name="twitter:card" content="summary_large_image">
+		<meta name="twitter:title" content="祭ばやしのコハク｜無料ブラウザー和風2Dアクション">
+		<meta name="twitter:description" content="インストール不要。9つの道と鬼との決戦に挑む、無料の和風2D横スクロールアクション。">
+		<meta name="twitter:image" content="https://tetsugps.github.io/godot-festival-game-web/og-image.jpg">
 		<style>
 			html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101827; }
 			body { display: flex; align-items: center; justify-content: center; }
 			canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+			#loading {
+				position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+				gap: 14px; padding: 0 16px; background: #101827; color: #fff0c0; text-align: center;
+				font-family: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; transition: opacity 0.4s ease;
+			}
+			#loading.done { opacity: 0; pointer-events: none; }
+			#loading h1 { margin: 0; font-size: clamp(26px, 6vw, 44px); letter-spacing: 0.08em; color: #ffd76c; }
+			#loading .sub { margin: 0; font-size: clamp(13px, 3.4vw, 16px); color: #cbd5dc; }
+			#loading .bar { width: min(420px, 80vw); height: 10px; border-radius: 5px; background: #23324a; overflow: hidden; }
+			#loading .fill { width: 0%; height: 100%; background: linear-gradient(90deg, #e0524a, #ffd76c); transition: width 0.2s ease; }
+			#loading .status { margin: 0; font-size: 14px; color: #e3e9e5; min-height: 1.4em; }
+			#loading .hint { margin: 6px 0 0; font-size: 12px; color: #9fb0c0; }
 		</style>
 		<script src="ads.js"></script>
 	</head>
 	<body>
 		<canvas id="canvas" tabindex="0"></canvas>
+		<!-- A visible loading screen so the ~90MB first download never looks like a blank page. -->
+		<div id="loading" role="status" aria-live="polite">
+			<h1>祭ばやしのコハク</h1>
+			<p class="sub">無料の和風2Dアクション</p>
+			<div class="bar"><div class="fill" id="loading-fill"></div></div>
+			<p class="status" id="loading-status">祭りの準備をしています…</p>
+			<p class="hint">はじめての読み込みは少し時間がかかります。2回目からは速くなります。<br>スマホは横向きがおすすめです。</p>
+		</div>
 		<script src="index.js"></script>
 		<script>
 			const canvas = document.getElementById("canvas");
+			const loading = document.getElementById("loading");
+			const loadingFill = document.getElementById("loading-fill");
+			const loadingStatus = document.getElementById("loading-status");
 			let landscapeRequestPending = false;
 
 			async function requestLandscapeForGame(event) {
@@ -39,9 +77,25 @@
 				}
 			}
 
+			function showLoadingProgress(current, total) {
+				if (total > 0) {
+					const ratio = Math.min(1, current / total);
+					loadingFill.style.width = (ratio * 100).toFixed(1) + "%";
+					loadingStatus.textContent = "読み込み中 " + Math.floor(ratio * 100) + "%（" + (current / 1048576).toFixed(0) + " / " + (total / 1048576).toFixed(0) + " MB）";
+				} else {
+					loadingStatus.textContent = "読み込み中…";
+				}
+			}
+
 			canvas.addEventListener("pointerdown", requestLandscapeForGame, { capture: true });
-			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":50131892,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
-			engine.startGame({ "canvas": canvas });
+			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":44601452,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+			engine.startGame({ "canvas": canvas, "onProgress": showLoadingProgress }).then(() => {
+				loading.classList.add("done");
+				setTimeout(() => loading.remove(), 500);
+			}, (error) => {
+				loadingStatus.textContent = "読み込みに失敗しました。ページを再読み込みしてください。";
+				console.error(error);
+			});
 		</script>
 	</body>
 </html>
