@@ -39,6 +39,7 @@
 			#loading .hint { margin: 6px 0 0; font-size: 12px; color: #9fb0c0; }
 		</style>
 		<script src="ads.js"></script>
+		<script src="analytics.js"></script>
 	</head>
 	<body>
 		<canvas id="canvas" tabindex="0"></canvas>
@@ -88,7 +89,7 @@
 			}
 
 			canvas.addEventListener("pointerdown", requestLandscapeForGame, { capture: true });
-			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38223656,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38224120,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 			engine.startGame({ "canvas": canvas, "onProgress": showLoadingProgress }).then(() => {
 				loading.classList.add("done");
 				setTimeout(() => loading.remove(), 500);
