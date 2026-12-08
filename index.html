@@ -37,6 +37,21 @@
 			#loading .fill { width: 0%; height: 100%; background: linear-gradient(90deg, #e0524a, #ffd76c); }
 			#loading .status { margin: 0; font-size: 14px; color: #e3e9e5; min-height: 1.4em; }
 			#loading .hint { margin: 6px 0 0; font-size: 12px; color: #9fb0c0; }
+			/* Phones held upright get a small, dismissible tip; it never blocks play. */
+			#rotate-tip {
+				display: none; position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; top: calc(env(safe-area-inset-top, 0px) + 10px);
+				align-items: center; gap: 10px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 8px 8px 8px 14px;
+				border: 1px solid #c9a24f; border-radius: 10px; background: rgba(16, 24, 39, 0.92); color: #fff0c0;
+				font: 14px/1.4 "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif; z-index: 10;
+			}
+			#rotate-tip .icon { font-size: 20px; color: #ffd76c; }
+			#rotate-tip button {
+				flex: none; min-width: 44px; min-height: 36px; border: 1px solid #c9a24f; border-radius: 8px;
+				background: #23324a; color: #fff0c0; font: inherit;
+			}
+			@media (orientation: portrait) and (pointer: coarse) {
+				body.ready #rotate-tip:not(.closed) { display: flex; }
+			}
 		</style>
 		<script src="ads.js"></script>
 		<script src="analytics.js"></script>
@@ -50,6 +65,11 @@
 			<div class="bar"><div class="fill" id="loading-fill"></div></div>
 			<p class="status" id="loading-status">祭りの準備をしています…</p>
 			<p class="hint">はじめての読み込みは少し時間がかかります。2回目からは速くなります。<br>スマホは横向きがおすすめです。</p>
+		</div>
+		<div id="rotate-tip" role="note">
+			<span class="icon" aria-hidden="true">↻</span>
+			<span>横向きにすると大きな画面で遊べます</span>
+			<button type="button" id="rotate-tip-close" aria-label="案内を閉じる">閉じる</button>
 		</div>
 		<script src="index.js"></script>
 		<script>
@@ -88,10 +108,14 @@
 				}
 			}
 
+			document.getElementById("rotate-tip-close").addEventListener("click", () => {
+				document.getElementById("rotate-tip").classList.add("closed");
+			});
 			canvas.addEventListener("pointerdown", requestLandscapeForGame, { capture: true });
-			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38224120,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38235804,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 			engine.startGame({ "canvas": canvas, "onProgress": showLoadingProgress }).then(() => {
 				loading.classList.add("done");
+				document.body.classList.add("ready");
 				setTimeout(() => loading.remove(), 500);
 			}, (error) => {
 				loadingStatus.textContent = "読み込みに失敗しました。ページを再読み込みしてください。";
