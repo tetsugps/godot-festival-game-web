@@ -60,15 +60,15 @@
 		<canvas id="canvas" tabindex="0"></canvas>
 		<!-- A visible loading screen so the ~90MB first download never looks like a blank page. -->
 		<div id="loading" role="status" aria-live="polite">
-			<h1>祭ばやしのコハク</h1>
-			<p class="sub">無料の和風2Dアクション</p>
+			<h1 id="loading-title">祭ばやしのコハク</h1>
+			<p class="sub" id="loading-sub">無料の和風2Dアクション</p>
 			<div class="bar"><div class="fill" id="loading-fill"></div></div>
 			<p class="status" id="loading-status">祭りの準備をしています…</p>
-			<p class="hint">はじめての読み込みは少し時間がかかります。2回目からは速くなります。<br>スマホは横向きがおすすめです。</p>
+			<p class="hint" id="loading-hint">はじめての読み込みは少し時間がかかります。2回目からは速くなります。<br>スマホは横向きがおすすめです。</p>
 		</div>
 		<div id="rotate-tip" role="note">
 			<span class="icon" aria-hidden="true">↻</span>
-			<span>横向きにすると大きな画面で遊べます</span>
+			<span id="rotate-tip-text">横向きにすると大きな画面で遊べます</span>
 			<button type="button" id="rotate-tip-close" aria-label="案内を閉じる">閉じる</button>
 		</div>
 		<script src="index.js"></script>
@@ -78,9 +78,27 @@
 			const loadingFill = document.getElementById("loading-fill");
 			const loadingStatus = document.getElementById("loading-status");
 			let landscapeRequestPending = false;
+			// The game plays in Japanese only for Japanese-language players; everyone else gets English.
+			const englishPage = !String(window.festivalLocale || navigator.language || "").toLowerCase().startsWith("ja");
+			const pageText = englishPage ? {
+				loading: "Loading", loadingPlain: "Loading…", failed: "Loading failed. Please reload the page."
+			} : {
+				loading: "読み込み中", loadingPlain: "読み込み中…", failed: "読み込みに失敗しました。ページを再読み込みしてください。"
+			};
+			if (englishPage) {
+				document.documentElement.lang = "en";
+				document.getElementById("loading-title").textContent = "Kohaku: Festival Adventure";
+				document.getElementById("loading-sub").textContent = "A free Japanese-style 2D action game";
+				loadingStatus.textContent = "Getting the festival ready…";
+				document.getElementById("loading-hint").textContent = "The first load takes a little while; later visits are faster. Landscape is best on phones.";
+				document.getElementById("rotate-tip-text").textContent = "Turn your phone sideways for a bigger screen";
+				document.getElementById("rotate-tip-close").textContent = "Close";
+				document.getElementById("rotate-tip-close").setAttribute("aria-label", "Close this tip");
+			}
 
 			async function requestLandscapeForGame(event) {
-				if (event.pointerType !== "touch" || window.innerHeight <= window.innerWidth || landscapeRequestPending) {
+				// Game portals handle fullscreen and orientation themselves and do not allow our own.
+				if (window.FESTIVAL_PORTAL || event.pointerType !== "touch" || window.innerHeight <= window.innerWidth || landscapeRequestPending) {
 					return;
 				}
 				landscapeRequestPending = true;
@@ -102,23 +120,26 @@
 				if (total > 0) {
 					const ratio = Math.min(1, current / total);
 					loadingFill.style.width = (ratio * 100).toFixed(1) + "%";
-					loadingStatus.textContent = "読み込み中 " + Math.floor(ratio * 100) + "%（" + (current / 1048576).toFixed(0) + " / " + (total / 1048576).toFixed(0) + " MB）";
+					loadingStatus.textContent = pageText.loading + " " + Math.floor(ratio * 100) + "% (" + (current / 1048576).toFixed(0) + " / " + (total / 1048576).toFixed(0) + " MB)";
 				} else {
-					loadingStatus.textContent = "読み込み中…";
+					loadingStatus.textContent = pageText.loadingPlain;
 				}
 			}
 
+			if (window.FESTIVAL_PORTAL) {
+				document.getElementById("rotate-tip").classList.add("closed");
+			}
 			document.getElementById("rotate-tip-close").addEventListener("click", () => {
 				document.getElementById("rotate-tip").classList.add("closed");
 			});
 			canvas.addEventListener("pointerdown", requestLandscapeForGame, { capture: true });
-			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38374044,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+			const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":48313928,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 			engine.startGame({ "canvas": canvas, "onProgress": showLoadingProgress }).then(() => {
 				loading.classList.add("done");
 				document.body.classList.add("ready");
 				setTimeout(() => loading.remove(), 500);
 			}, (error) => {
-				loadingStatus.textContent = "読み込みに失敗しました。ページを再読み込みしてください。";
+				loadingStatus.textContent = pageText.failed;
 				console.error(error);
 			});
 		</script>

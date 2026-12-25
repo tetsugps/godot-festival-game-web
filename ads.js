@@ -9,9 +9,11 @@ window.requestFestivalAd = function (type, name) {
 		type: type,
 		name: name,
 		beforeAd: function () {
+			if (typeof window.godotSetAudioMuted === "function") window.godotSetAudioMuted(true);
 			if (typeof window.godotAdBreakStarted === "function") window.godotAdBreakStarted();
 		},
 		adBreakDone: function () {
+			if (typeof window.godotSetAudioMuted === "function") window.godotSetAudioMuted(false);
 			if (typeof window.godotAdBreakDone === "function") window.godotAdBreakDone();
 		}
 	});
